@@ -63,56 +63,61 @@ class FeatureEngineer:
         return df
     
     def select_features(self, X, y, top_k=12):
-        """Select top features using multiple methods"""
-        logger.info("🎯 Selecting top features...")
-        
-        # Ensure y is integer
-        y = y.astype(int)
-        
-        # 1. Random Forest Importance
-        rf = RandomForestClassifier(n_estimators=100, random_state=self.random_state)
-        rf.fit(X, y)
-        rf_importance = pd.DataFrame({
-            'feature': X.columns,
-            'rf_importance': rf.feature_importances_
-        })
-        
-        # 2. Mutual Information
-        mi = mutual_info_classif(X, y, random_state=self.random_state)
-        mi_importance = pd.DataFrame({
-            'feature': X.columns,
-            'mi_importance': mi
-        })
-        
-        # 3. ANOVA F-test
-        selector = SelectKBest(score_func=f_classif, k='all')
-        selector.fit(X, y)
-        f_importance = pd.DataFrame({
-            'feature': X.columns,
-            'f_importance': selector.scores_
-        })
-        
-        # Combine scores
-        combined = rf_importance.merge(mi_importance, on='feature')
-        combined = combined.merge(f_importance, on='feature')
-        
-        # Normalize and combine
-        for col in ['rf_importance', 'mi_importance', 'f_importance']:
-            if combined[col].max() > combined[col].min():
-                combined[col] = (combined[col] - combined[col].min()) / (combined[col].max() - combined[col].min())
-            else:
-                combined[col] = 0
-        
-        combined['combined_score'] = combined[['rf_importance', 'mi_importance', 'f_importance']].mean(axis=1)
-        combined = combined.sort_values('combined_score', ascending=False)
-        
-        self.feature_importances = combined
-        self.selected_features = combined['feature'].head(top_k).tolist()
-        
-        logger.info(f"✅ Selected {len(self.selected_features)} features")
-        logger.info(f"🏆 Top 5: {', '.join(self.selected_features[:5])}")
-        
-        return self.selected_features, combined
+    """Select top features using multiple methods"""
+    logger.info("🎯 Selecting top features...")
+    
+    # Ensure y is integer type
+    y = y.astype(int)
+    
+    # Remove any negative values if they exist (shouldn't happen)
+    if np.min(y) < 0:
+        logger.warning(f"⚠️ Negative values found in y: {np.unique(y)}")
+        y = y - np.min(y)  # Shift to make all positive
+    
+    # 1. Random Forest Importance
+    rf = RandomForestClassifier(n_estimators=100, random_state=self.random_state)
+    rf.fit(X, y)
+    rf_importance = pd.DataFrame({
+        'feature': X.columns,
+        'rf_importance': rf.feature_importances_
+    })
+    
+    # 2. Mutual Information
+    mi = mutual_info_classif(X, y, random_state=self.random_state)
+    mi_importance = pd.DataFrame({
+        'feature': X.columns,
+        'mi_importance': mi
+    })
+    
+    # 3. ANOVA F-test
+    selector = SelectKBest(score_func=f_classif, k='all')
+    selector.fit(X, y)
+    f_importance = pd.DataFrame({
+        'feature': X.columns,
+        'f_importance': selector.scores_
+    })
+    
+    # Combine scores
+    combined = rf_importance.merge(mi_importance, on='feature')
+    combined = combined.merge(f_importance, on='feature')
+    
+    # Normalize and combine
+    for col in ['rf_importance', 'mi_importance', 'f_importance']:
+        if combined[col].max() > combined[col].min():
+            combined[col] = (combined[col] - combined[col].min()) / (combined[col].max() - combined[col].min())
+        else:
+            combined[col] = 0
+    
+    combined['combined_score'] = combined[['rf_importance', 'mi_importance', 'f_importance']].mean(axis=1)
+    combined = combined.sort_values('combined_score', ascending=False)
+    
+    self.feature_importances = combined
+    self.selected_features = combined['feature'].head(top_k).tolist()
+    
+    logger.info(f"✅ Selected {len(self.selected_features)} features")
+    logger.info(f"🏆 Top 5: {', '.join(self.selected_features[:5])}")
+    
+    return self.selected_features, combined
     
     def plot_feature_importance(self, save_path=None):
         """Plot feature importance"""
