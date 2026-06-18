@@ -1,0 +1,27 @@
+data:
+  raw_path: data/raw/student_performance.csv
+  processed_path: data/processed/
+  
+preprocessing:
+  test_size: 0.2
+  validation_size: 0.2
+  random_state: 42
+  
+model:
+  models_to_test:
+    - random_forest
+    - xgboost
+    - lightgbm
+  tuning:
+    enabled: true
+    cv_folds: 5
+  ensemble:
+    enabled: true
+    top_k: 3
+    
+features:
+  max_features: 15
+  
+deployment:
+  api_port: 5000
+  model_path: models/best_model.pkl

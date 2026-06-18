@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict - Paper2Code</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="bi bi-graph-up-arrow"></i> Paper2Code</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/predict">Predict</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="bi bi-plus-circle"></i> New Student Prediction</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="predictionForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Student Name *</label>
+                                        <input type="text" class="form-control" id="name" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Age *</label>
+                                        <input type="number" class="form-control" id="age" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Gender *</label>
+                                        <select class="form-control" id="gender" required>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Family Income</label>
+                                        <select class="form-control" id="familyIncome">
+                                            <option value="Low">Low</option>
+                                            <option value="Medium" selected>Medium</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Parent Education</label>
+                                        <select class="form-control" id="parentEducation">
+                                            <option value="High School">High School</option>
+                                            <option value="College" selected>College</option>
+                                            <option value="Graduate">Graduate</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Previous GPA *</label>
+                                        <input type="number" step="0.1" class="form-control" id="previousGpa" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Study Hours/day *</label>
+                                        <input type="number" step="0.5" class="form-control" id="studyHours" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Attendance Rate (%)</label>
+                                        <input type="number" class="form-control" id="attendance" value="90">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Sleep Hours</label>
+                                        <input type="number" step="0.5" class="form-control" id="sleepHours" value="7">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Motivation Level (1-5)</label>
+                                        <input type="number" class="form-control" id="motivation" value="3" min="1" max="5">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-magic"></i> Predict Performance
+                            </button>
+                        </form>
+                        <div id="result" class="mt-4" style="display:none;">
+                            <div class="alert" id="resultAlert">
+                                <h5><i class="bi bi-check-circle"></i> Prediction Result</h5>
+                                <hr>
+                                <p><strong>Student:</strong> <span id="resultStudent"></span></p>
+                                <p><strong>Prediction:</strong> <span id="resultPrediction"></span></p>
+                                <p><strong>Confidence:</strong> <span id="resultConfidence"></span></p>
+                                <div id="interventionMessage" style="display:none;" class="mt-2">
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Intervention recommended!
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="resetForm()" class="btn btn-secondary">New Prediction</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const data = {
+                student_id: `STU${Date.now()}`,
+                name: document.getElementById('name').value,
+                age: parseInt(document.getElementById('age').value),
+                gender: document.getElementById('gender').value,
+                family_income: document.getElementById('familyIncome').value,
+                parent_education: document.getElementById('parentEducation').value,
+                previous_gpa: parseFloat(document.getElementById('previousGpa').value),
+                study_hours: parseFloat(document.getElementById('studyHours').value),
+                attendance_rate: parseFloat(document.getElementById('attendance').value),
+                sleep_hours: parseFloat(document.getElementById('sleepHours').value),
+                motivation_level: parseInt(document.getElementById('motivation').value)
+            };
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('resultStudent').textContent = data.name;
+                document.getElementById('resultPrediction').textContent = result.prediction;
+                document.getElementById('resultConfidence').textContent = (result.confidence * 100).toFixed(2) + '%';
+                
+                const alert = document.getElementById('resultAlert');
+                alert.className = 'alert';
+                if (result.prediction === 'Excellent') {
+                    alert.classList.add('alert-success');
+                } else if (result.prediction === 'Good' || result.prediction === 'Average') {
+                    alert.classList.add('alert-info');
+                } else {
+                    alert.classList.add('alert-danger');
+                }
+                
+                if (result.intervention_needed) {
+                    document.getElementById('interventionMessage').style.display = 'block';
+                } else {
+                    document.getElementById('interventionMessage').style.display = 'none';
+                }
+                
+                document.getElementById('predictionForm').reset();
+                
+            } catch (error) {
+                alert('Error making prediction. Please try again.');
+            }
+        });
+        
+        function resetForm() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('predictionForm').reset();
+        }
+    </script>
+</body>
+</html>
